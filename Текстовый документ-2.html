@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR-Жасуша | Рефлексия</title>
+    <style>
+        :root {
+            --primary: #00bcd4;
+            --primary-dark: #00838f;
+            --secondary: #8bc34a;
+            --bg-grad: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 50%, #80deea 100%);
+            --glass: rgba(255, 255, 255, 0.88);
+            --shadow: 0 10px 30px rgba(0, 131, 143, 0.25);
+            --text-main: #004d40;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        
+        body {
+            background: var(--bg-grad);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Интерактивті тақтаға оңтайландырылған үлкен шрифт */
+        :root { font-size: 18px; }
+        @media (min-width: 1024px) { :root { font-size: 22px; } .container { max-width: 700px; padding: 40px 35px; } }
+
+        .cell {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.7) 0%, rgba(0,188,212,0.35) 70%, transparent 100%);
+            box-shadow: 0 0 25px rgba(0,188,212,0.3);
+            animation: float 18s infinite ease-in-out;
+            z-index: 0;
+        }
+        .cell:nth-child(1) { width: 160px; height: 160px; top: 12%; left: 10%; animation-delay: 0s; }
+        .cell:nth-child(2) { width: 110px; height: 110px; top: 65%; left: 82%; animation-delay: -6s; }
+        .cell:nth-child(3) { width: 200px; height: 200px; top: 75%; left: 15%; animation-delay: -10s; }
+        .cell:nth-child(4) { width: 80px; height: 80px; top: 25%; left: 78%; animation-delay: -4s; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-25px) scale(1.08); }
+        }
+
+        .container {
+            background: var(--glass);
+            backdrop-filter: blur(14px);
+            border-radius: 28px;
+            padding: 30px 28px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: var(--shadow);
+            position: relative;
+            z-index: 2;
+            border: 1px solid rgba(255,255,255,0.6);
+            transition: all 0.4s ease;
+        }
+
+        .progress-wrap { height: 8px; background: #e0f7fa; border-radius: 6px; margin-bottom: 24px; overflow: hidden; }
+        .progress-bar { height: 100%; background: linear-gradient(90deg, #00bcd4, #8bc34a); width: 20%; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
+
+        .step { display: none; animation: fadeSlide 0.45s ease forwards; }
+        .step.active { display: block; }
+        @keyframes fadeSlide { from { opacity: 0; transform: translateX(15px); } to { opacity: 1; transform: translateX(0); } }
+
+        h2 { color: var(--text-main); text-align: center; font-size: 1.8rem; margin-bottom: 10px; }
+        .icon { font-size: 2.8rem; display: block; text-align: center; margin-bottom: 14px; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+
+        .q-text { color: #00695c; text-align: center; font-size: 1.2rem; margin-bottom: 20px; line-height: 1.5; font-weight: 500; }
+
+        input, textarea, select {
+            width: 100%; padding: 16px; margin: 10px 0 18px; border: 2px solid #b2ebf2; 
+            border-radius: 16px; font-size: 1.1rem; outline: none; transition: 0.3s; 
+            background: rgba(255,255,255,0.85); resize: none;
+        }
+        input:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 12px rgba(0,188,212,0.3); }
+
+        /* Слайдер стилі */
+        .slider-wrap { text-align: center; margin: 15px 0 25px; }
+        .range-slider {
+            -webkit-appearance: none; width: 100%; height: 12px; border-radius: 6px; 
+            background: linear-gradient(90deg, #b2ebf2, var(--primary)); outline: none; cursor: pointer;
+        }
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none; width: 28px; height: 28px; border-radius: 50%; 
+            background: #fff; border: 3px solid var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,0.2); cursor: grab;
+        }
+        .range-slider::-moz-range-thumb {
+            width: 28px; height: 28px; border-radius: 50%; background: #fff; 
+            border: 3px solid var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,0.2); cursor: grab;
+        }
+        #sliderVal { font-size: 3rem; font-weight: 800; color: var(--primary-dark); margin-top: 10px; }
+
+        .btn {
+            width: 100%; padding: 18px; margin-top: 12px; border: none; border-radius: 16px; 
+            font-size: 1.15rem; font-weight: 700; cursor: pointer; transition: all 0.3s; letter-spacing: 0.5px;
+        }
+        .btn-next { background: linear-gradient(90deg, #00bcd4, #00838f); color: white; box-shadow: 0 4px 14px rgba(0,188,212,0.35); }
+        .btn-next:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,188,212,0.5); }
+        .btn-wa { background: linear-gradient(90deg, #25d366, #128c7e); color: white; box-shadow: 0 4px 14px rgba(37,211,102,0.35); display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .btn-wa:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(37,211,102,0.5); }
+
+        .mood-wrap { display: flex; justify-content: space-around; margin: 22px 0; }
+        .mood { font-size: 2.4rem; cursor: pointer; padding: 12px; border-radius: 50%; transition: 0.3s; border: 3px solid transparent; }
+        .mood:hover, .mood.sel { transform: scale(1.3); border-color: var(--primary); background: rgba(255,255,255,0.95); }
+
+        .summary-box { background: rgba(255,255,255,0.7); padding: 20px; border-radius: 18px; margin: 18px 0; border: 1px solid #b2ebf2; }
+        .s-row { display: flex; justify-content: space-between; margin: 10px 0; font-size: 1.05rem; color: #004d40; }
+        .s-label { font-weight: 600; }
+        .energy-bar { height: 12px; background: #e0f7fa; border-radius: 6px; margin: 12px 0; overflow: hidden; }
+        .energy-fill { height: 100%; background: linear-gradient(90deg, #ff9800, #f44336); width: 0%; transition: 0.8s ease; }
+
+        .footer { text-align: center; font-size: 0.9rem; color: #00695c; margin-top: 18px; opacity: 0.8; }
+    </style>
+</head>
+<body>
+
+    <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+
+    <div class="container">
+        <div class="progress-wrap"><div class="progress-bar" id="prog"></div></div>
+
+        <!-- 1-қадам -->
+        <div class="step active" id="s1">
+            <span class="icon">🧬</span>
+            <h2>Жасушаның ядросы</h2>
+            <p class="q-text">Бүгінгі сабақтағы ең маңызды ақпарат қандай болды?</p>
+            <input type="text" id="a1" placeholder="Мысалы: Жасуша бөлінуі...">
+            <button class="btn btn-next" onclick="go(2)">Келесі ➜</button>
+        </div>
+
+        <!-- 2-қадам -->
+        <div class="step" id="s2">
+            <span class="icon">⚡</span>
+            <h2>Жасуша энергиясы</h2>
+            <p class="q-text">Сабақтағы белсенділігіңді бағала (1-ден 10-ға дейін)</p>
+            <div class="slider-wrap">
+                <input type="range" id="a2" class="range-slider" min="1" max="10" value="5">
+                <div id="sliderVal">5</div>
+            </div>
+            <button class="btn btn-next" onclick="go(3)">Келесі ➜</button>
+        </div>
+
+        <!-- 3-қадам -->
+        <div class="step" id="s3">
+            <span class="icon">🧠</span>
+            <h2>Жаңа байланыс</h2>
+            <p class="q-text">Қандай жаңа нәрсе үйрендің немесе түсіндің?</p>
+            <textarea id="a3" rows="3" placeholder="Менің жаңа білгенім..."></textarea>
+            <button class="btn btn-next" onclick="go(4)">Келесі ➜</button>
+        </div>
+
+        <!-- 4-қадам -->
+        <div class="step" id="s4">
+            <span class="icon">🔍</span>
+            <h2>Түсінбей қалған тұс</h2>
+            <p class="q-text">Қай бөлім немесе тақырып қиын болды?</p>
+            <textarea id="a4" rows="3" placeholder="Түсінбеген жерім..."></textarea>
+            <button class="btn btn-next" onclick="go(5)">Келесі ➜</button>
+        </div>
+
+        <!-- 5-қадам -->
+        <div class="step" id="s5">
+            <span class="icon">🌱</span>
+            <h2>Менің өсуім</h2>
+            <p class="q-text">Бүгін өзіңді қай жағынан жақсы көрсеттің?</p>
+            <input type="text" id="a5" placeholder="Мысалы: Топта белсенді болдым...">
+            <button class="btn btn-next" onclick="finish()">Қорытындыны көру ✨</button>
+        </div>
+
+        <!-- Қорытынды -->
+        <div class="step" id="sSum">
+            <span class="icon">📊</span>
+            <h2>Рефлексия нәтижесі</h2>
+            <div class="summary-box">
+                <div class="s-row"><span class="s-label">🧬 Ядро:</span><span id="out1">-</span></div>
+                <div class="s-row"><span class="s-label">⚡ Энергия:</span><span id="out2">-</span></div>
+                <div class="energy-bar"><div class="energy-fill" id="ebar"></div></div>
+                <div class="s-row"><span class="s-label">🧠 Жаңа:</span><span id="out3">-</span></div>
+                <div class="s-row"><span class="s-label">🔍 Қиын:</span><span id="out4">-</span></div>
+                <div class="s-row"><span class="s-label">🌱 Өсу:</span><span id="out5">-</span></div>
+            </div>
+            <p style="text-align:center; color:#00695c; margin-bottom:12px;">😊 Көңіл-күйіңді таңда:</p>
+            <div class="mood-wrap">
+                <span class="mood" onclick="pickMood('🔥')">🔥</span>
+                <span class="mood" onclick="pickMood('😊')">😊</span>
+                <span class="mood" onclick="pickMood('🤔')">🤔</span>
+                <span class="mood" onclick="pickMood('😴')">😴</span>
+            </div>
+            <button class="btn btn-wa" id="waBtn" disabled onclick="sendWA()">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.85 9.85 0 0 0 12.04 2zm4.13 13.67c-.18.51-1.04.99-1.45 1.05-.39.06-.79.09-1.2-.03-.28-.08-.64-.25-1.11-.48-1.92-.95-3.16-3.05-3.25-3.2-.09-.15-.88-1.19-.88-2.27 0-1.08.54-1.61.73-1.82.19-.21.42-.27.56-.27.14 0 .28 0 .4.01.13.01.31-.05.48.37.18.42.58 1.43.63 1.54.05.11.08.24.01.38-.07.14-.11.22-.21.33-.1.11-.21.24-.3.32-.1.1-.2.21-.09.4.11.18.49.8 1.05 1.29.72.63 1.32.83 1.51.92.19.09.3.07.41-.05.11-.12.46-.53.59-.72.12-.19.24-.16.41-.1.17.06 1.08.51 1.27.6.19.09.31.14.35.22.05.08.05.47-.13.98z"/></svg>
+                WhatsApp-қа жіберу
+            </button>
+        </div>
+
+        <div class="footer">QR-Жасуша © 2026 | Цифрлық рефлексия жүйесі</div>
+    </div>
+
+    <script>
+        let step = 1;
+        let mood = '';
+        const ans = {};
+        const phone = '77087163405'; // Жаңартылған нөмер
+
+        // Слайдер мәнін жаңарту
+        const slider = document.getElementById('a2');
+        const sliderVal = document.getElementById('sliderVal');
+        slider.addEventListener('input', () => { sliderVal.textContent = slider.value; });
+
+        function go(n) {
+            if(step === 2) {
+                ans[2] = slider.value;
+            } else {
+                let val = document.getElementById(`a${step}`).value.trim();
+                if(!val) { alert('Өтінеміз, сұраққа толық жауап беріңіз!'); return; }
+                ans[step] = val;
+            }
+
+            document.getElementById(`s${step}`).classList.remove('active');
+            document.getElementById(`s${n}`).classList.add('active');
+            step = n;
+            document.getElementById('prog').style.width = `${(step/5)*100}%`;
+        }
+
+        function finish() {
+            let val = document.getElementById('a5').value.trim();
+            if(!val) { alert('Жауапты жазыңыз!'); return; }
+            ans[5] = val;
+
+            document.getElementById(`s5`).classList.remove('active');
+            document.getElementById('sSum').classList.add('active');
+            document.getElementById('prog').style.width = '100%';
+
+            document.getElementById('out1').textContent = ans[1];
+            document.getElementById('out2').textContent = ans[2] + '/10';
+            document.getElementById('ebar').style.width = (ans[2]*10) + '%';
+            document.getElementById('out3').textContent = ans[3];
+            document.getElementById('out4').textContent = ans[4];
+            document.getElementById('out5').textContent = ans[5];
+        }
+
+        function pickMood(m) {
+            mood = m;
+            document.querySelectorAll('.mood').forEach(b => b.classList.remove('sel'));
+            event.target.classList.add('sel');
+            document.getElementById('waBtn').disabled = false;
+        }
+
+        function sendWA() {
+            if(!mood) { alert('Көңіл-күй таңдаңыз!'); return; }
+            const msg = `🧬 *QR-Жасуша Рефлексия*%0A%0A🔹 *Ядро:* ${ans[1]}%0A⚡ *Энергия:* ${ans[2]}/10%0A🧠 *Жаңа:* ${ans[3]}%0A🔍 *Қиын:* ${ans[4]}%0A🌱 *Өсу:* ${ans[5]}%0A😊 *Көңіл:* ${mood}%0A%0A#QRЖасуша #АшықСабақ`;
+            window.open(`https://wa.me/${phone}?text=${msg}`, '_blank');
+        }
+    </script>
+</body>
+</html>
